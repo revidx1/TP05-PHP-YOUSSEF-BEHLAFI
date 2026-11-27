@@ -1,0 +1,33 @@
+<?php
+require_once __DIR__ . '/config.php';
+
+// Connexion à la base de données
+function getConnexion(): PDO
+{
+    static $pdo = null;
+
+    if ($pdo === null) {
+
+        $dsn = 'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET;
+
+        $options = [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false
+        ];
+
+        try {
+            $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+        } catch (PDOException $e) {
+            die('Erreur de connexion : ' . $e->getMessage());
+        }
+    }
+
+    return $pdo;
+}
+
+// Protection des valeurs affichées
+function e(?string $valeur): string
+{
+    return htmlspecialchars($valeur ?? '', ENT_QUOTES, 'UTF-8');
+}
